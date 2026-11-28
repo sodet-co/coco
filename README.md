@@ -6,12 +6,12 @@ y el de Comprobantes de Egreso para WorldOffice, cada uno con una hoja por extra
 
 ## Puesta en marcha (Windows / PowerShell)
 
-1. Copia `.env.example` como `.env.local` y pon en `DATABASE_URL` la cadena de InsForge (`npx @insforge/cli db connection-string`).
+1. Copia `.env.example` como `.env.local` y completa la cadena de la base y las llaves públicas de Supabase (ver comentarios del archivo).
 2. `npm install`
 3. `npm run dev`
 4. Abre http://localhost:3000
 
-La base vive en InsForge y ya tiene el esquema. Para una base nueva y vacía basta con `sql/01_esquema_empresas.sql`.
+La base vive en Supabase y ya tiene el esquema. Para una base nueva y vacía se corren en orden los archivos de `sql/`.
 
 ## Estructura
 

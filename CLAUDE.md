@@ -9,30 +9,35 @@ Repositorio: https://github.com/sodet-co/coco (rama `main`).
 ## Stack y comandos
 
 - Next.js 15 (App Router) + React 19, JavaScript puro (sin TypeScript), ESM (`"type": "module"`).
-- Postgres en **InsForge** (proyecto `coco`, conexión directa como `postgres`) con `pg` (SQL directo, sin ORM), `pdfjs-dist` para leer el PDF, `exceljs` para leer y escribir Excel.
+- Postgres en **Supabase** (proyecto `coco`, ref `fvppklvnpeahvdfexjlu`, entra como `postgres` por el pooler) con `pg` (SQL directo, sin ORM), `pdfjs-dist` para leer el PDF, `exceljs` para leer y escribir Excel.
+  Hasta noviembre de 2026 vivió en InsForge (se fue porque empezó a cobrar).
 - Alias de importación `@/` = raíz del proyecto. CSS en un solo archivo: `app/globals.css`.
 - `npm run dev` (http://localhost:3000), `npm run build`, `npm start`. No hay pruebas ni linter configurados.
-- `DATABASE_URL` va en `.env.local` (ignorado por git; `.env.example` es la plantilla); se obtiene con
-  `npx @insforge/cli db connection-string`. `.mcp.json` (MCP de InsForge, con la API key) también está ignorado.
-- Producción: Vercel (https://coco-phi-five.vercel.app), con `DATABASE_URL`, `NEXT_PUBLIC_INSFORGE_URL` y
-  `NEXT_PUBLIC_INSFORGE_ANON_KEY` en sus variables de entorno.
+- `DATABASE_URL` va en `.env.local` (ignorado por git; `.env.example` es la plantilla): Supabase → Connect →
+  Session pooler (puerto 5432) en local, Transaction pooler (6543) en Vercel, **sin `sslmode`**. `lib/db.js` cifra
+  y verifica la conexión con la autoridad raíz de Supabase (`lib/ca-supabase.js`, vence en abril de 2031), que no
+  viene en Node; si la cadena trae `sslmode`, pg ignora esa configuración.
+- Producción: Vercel (https://coco-phi-five.vercel.app), con `DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL` y
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY` en sus variables de entorno.
+- Vercel solo empaqueta los archivos que ve importados: lo que una librería carga con `import()` dinámico o con
+  `fs` hay que importarlo explícito (pasó con el worker de pdfjs en `lib/extracto/bancolombia.js`).
 
 ## Inicio de sesión
 
-- Usuarios de InsForge Auth (correo y clave). El registro público está cerrado: los usuarios se crean en el panel
-  de InsForge (Authentication → Users).
+- Usuarios de Supabase Auth (correo y clave). El registro público está cerrado ("Allow new users to sign up"
+  apagado): los usuarios se crean en el panel de Supabase (Authentication → Users → Add user, con el correo ya confirmado).
 - Quién ve qué: el inicio muestra solo las entidades asignadas al usuario (`entidad_usuarios`). **Herramientas** (y
   toda `app/api/*`) es solo para quienes están en `administradores`: `manejar(fn)` llama a `exigirAdmin()` salvo
   `manejar(fn, { soloAdmin: false })`, y `app/herramientas/layout.js` hace lo mismo en las páginas. Los
   administradores se agregan por SQL (`insert into administradores (usuario_id) …`).
 - El servidor sabe quién es el usuario por `x-coco-usuario` / `x-coco-email`, que solo pone el middleware después de
   verificar la firma (borra los que manda el navegador). Leerlos con `usuarioActual()` de `lib/usuario.js`.
-- `middleware.js` protege todo menos `/login` y los estáticos: renueva la sesión con `updateSession`
-  (`@insforge/sdk/ssr/middleware`) y verifica la firma RS256 del token contra `/.well-known/jwks.json` del proyecto
-  con `jose`, exigiendo `role = authenticated`. Sin sesión, las páginas van a `/login?siguiente=…` y la API responde 401;
+- `middleware.js` protege todo menos `/login` y los estáticos: con `@supabase/ssr` llama a `auth.getClaims()`, que
+  renueva la sesión si venció y verifica la firma ES256 del token contra el JWKS del proyecto, exigiendo
+  `role = authenticated`. Sin sesión, las páginas van a `/login?siguiente=…` y la API responde 401;
   `api()` de `lib/cliente.js` manda a `/login` ante un 401.
-- Entrar y salir son Server Actions en `app/login/acciones.js` (`createAuthActions`), para que el token de refresco
-  quede en cookie httpOnly. `siguiente` solo acepta rutas internas.
+- Entrar y salir son Server Actions en `app/login/acciones.js` (cliente de `lib/supabase.js`), para que la sesión
+  quede en cookies. Los errores se traducen por `error.code` de Supabase. `siguiente` solo acepta rutas internas.
 - coco sigue consultando la base como `postgres` (`lib/db.js`); la sesión solo decide quién entra.
 - Entorno: Windows, PowerShell.
 
@@ -96,7 +101,10 @@ Primero se elige la empresa y luego se suben uno o varios PDF; todos los extract
 
 Todos los cambios de la base (de la web o de la app móvil) van numerados en `sql/`. El esquema base está en
 `sql/01_esquema_empresas.sql` (ya incluye `02_egresos.sql`); `03_app_movil.sql` crea lo de la app móvil y
-`04_luis_florez.sql` los datos iniciales de Luis Florez. coco entra como `postgres` y salta RLS.
+`04_luis_florez.sql` los datos iniciales de Luis Florez y `05_supabase.sql` los permisos tras la mudanza a Supabase.
+coco entra como `postgres` (en Supabase no es superusuario pero tiene `bypassrls`) y salta RLS.
+Supabase le da todo a `anon` y `authenticated` en cada tabla nueva de `public`: una tabla nueva debe quitarles
+los permisos que no necesite, como hace `05_supabase.sql`.
 
 **App móvil** (`03_app_movil.sql`, con RLS: cada usuario solo ve las entidades que tiene en `entidad_usuarios`, vía
 `tiene_acceso(entidad)`; anon no ve nada; no hay delete, se marca `borrado`):

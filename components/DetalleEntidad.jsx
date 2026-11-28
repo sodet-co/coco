@@ -71,7 +71,7 @@ export default function DetalleEntidad({ id }) {
 
       <section className="bloque">
         <h2>Quién tiene acceso <span className="contador">{usuarios.length}</span></h2>
-        <p className="ayuda">Cada usuario ve en la app móvil y en el inicio de coco solo las empresas o personas que tiene asignadas. El usuario se crea primero en InsForge (Authentication → Users).</p>
+        <p className="ayuda">Cada usuario ve en la app móvil y en el inicio de coco solo las empresas o personas que tiene asignadas. El usuario se crea primero en Supabase (Authentication → Users).</p>
         {usuarios.length > 0 && (
           <div className="tabla-envoltura">
             <table className="tarjetas">
