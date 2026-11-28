@@ -19,3 +19,9 @@ node_modules
 
 # Contiene la API key de InsForge
 .mcp.json
+
+# Migración a Supabase: trae el correo y el hash de la clave de los usuarios
+migracion_supabase.sql
+
+# Extractos bancarios de prueba (datos del banco)
+Extracto_*.pdf
