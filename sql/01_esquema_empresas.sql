@@ -199,7 +199,7 @@ ALTER TABLE ONLY public.terceros
 \unrestrict qrgLnzXUMwqns6yOKP9PXRC2Wm0XGTIdxs1YYzbzCUC4xrUbEHwXUzeG29x5c26
 
 
--- La API pública de InsForge (anon/authenticated) no ve estas tablas hasta que haya políticas.
+-- La API pública (anon/authenticated) no ve estas tablas hasta que haya políticas.
 alter table public.empresas enable row level security;
 alter table public.cuentas_bancarias enable row level security;
 alter table public.terceros enable row level security;

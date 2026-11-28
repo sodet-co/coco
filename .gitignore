@@ -2,8 +2,7 @@ node_modules
 .next
 .env.local
 
-# InsForge & AI agent skills
-.insforge
+# Carpetas de herramientas de agentes de IA
 .agent
 .agents
 .augment
@@ -17,7 +16,7 @@ node_modules
 .trae
 .windsurf
 
-# Contiene la API key de InsForge
+# Configuración local de MCP (puede traer llaves)
 .mcp.json
 
 # Migración a Supabase: trae el correo y el hash de la clave de los usuarios

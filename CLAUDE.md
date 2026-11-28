@@ -9,8 +9,7 @@ Repositorio: https://github.com/sodet-co/coco (rama `main`).
 ## Stack y comandos
 
 - Next.js 15 (App Router) + React 19, JavaScript puro (sin TypeScript), ESM (`"type": "module"`).
-- Postgres en **Supabase** (proyecto `coco`, ref `fvppklvnpeahvdfexjlu`, entra como `postgres` por el pooler) con `pg` (SQL directo, sin ORM), `pdfjs-dist` para leer el PDF, `exceljs` para leer y escribir Excel.
-  Hasta noviembre de 2026 vivió en InsForge (se fue porque empezó a cobrar).
+- Postgres en **Supabase** (proyecto `coco`, ref `fvppklvnpeahvdfexjlu`, entra como `postgres` por el pooler) con `pg` (SQL directo, sin ORM), `pdfjs-dist` para leer el PDF, `exceljs` para leer y escribir Excel.
 - Alias de importación `@/` = raíz del proyecto. CSS en un solo archivo: `app/globals.css`.
 - `npm run dev` (http://localhost:3000), `npm run build`, `npm start`. No hay pruebas ni linter configurados.
 - `DATABASE_URL` va en `.env.local` (ignorado por git; `.env.example` es la plantilla): Supabase → Connect →

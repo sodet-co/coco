@@ -11,7 +11,7 @@ declare
 
 begin
   if usuario is null then
-    raise exception 'No existe el usuario luisflorez426@hotmail.com en InsForge';
+    raise exception 'No existe el usuario luisflorez426@hotmail.com en auth.users';
   end if;
 
   insert into public.entidades (tipo, nombre) values ('persona', 'Luis Florez') returning id into entidad;
